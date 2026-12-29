@@ -41,6 +41,16 @@ h1,h2,h3{text-wrap:balance}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
 .panel-in{animation:panelIn .6s cubic-bezier(.2,.8,.2,1) both}
 .fade-in{animation:fadeIn .5s ease both}
+.piece{overflow:hidden;border-radius:24px;border:1px solid var(--line);background:#fff;--cw:clamp(224px,21vw,300px)}
+.piece-in{position:relative;width:calc(var(--cw) * 5);left:50%;transform:translateX(-50%);padding-top:58px}
+.piece-mark{position:absolute;top:0;bottom:0;left:calc(var(--cw) * 2);width:var(--cw);border:3px solid #1F9D6E;border-block:0;background:rgba(221,243,234,.55);z-index:0}
+.piece-mark span{position:absolute;inset:0 -3px auto;height:58px;display:flex;align-items:center;justify-content:center;background:#157A54;color:#fff;font-weight:600;font-size:clamp(15px,1.25vw,18px);white-space:nowrap}
+.piece-g{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,var(--cw))}
+.pc-h{padding:14px 18px;font-weight:600;font-size:18px;border-bottom:1px solid var(--line);color:#5b6472}.pc-h.on{color:#202A36}
+.pc-e{grid-column:1 / -1;height:150px;position:relative;border-bottom:1px solid var(--line)}.pc-e svg{position:absolute;inset:0;width:100%;height:100%}
+.pc-t{position:absolute;left:calc(var(--cw) * 2 + 18px);font-size:13px;font-weight:600;color:#157A54}.pc-t.r{color:#B4373C}
+.pc-c{padding:16px 18px 18px;font-size:15px;line-height:1.45;color:#5b6472;border-left:1px solid var(--line)}.pc-c.on{color:#202A36;border-left-color:transparent}.pc-c b{display:block;font-size:13px;color:#157A54;margin-bottom:4px}
+.pc-c.l1{border-top:2px solid #202A36}.pc-c.l2{border-top:2px dashed #9aa3af}
 .phone{border-radius:34px;padding:7px;background:#0b0c10;box-shadow:0 30px 60px rgba(32,42,54,.25),inset 0 0 0 1px rgba(255,255,255,.08)}
 .phone img{border-radius:28px;display:block;width:100%;height:auto}
 .browser{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 50px rgba(32,42,54,.16);border:1px solid var(--line)}
@@ -155,7 +165,12 @@ const CHAPTERS: Ch[] = [
   { id: 'sources', label: 'Sources', line: 'Every number in this study, linked.', notes: ['Point out that these are fresh secondary sources.', 'Interview data would come next.', 'End.'] },
 ];
 
-function go(id: string) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function go(id: string) {
+  const el = document.getElementById(id); if (!el) return;
+  const fold = el.closest('[data-fold]') as HTMLElement | null;
+  if (fold && fold.hidden) { window.dispatchEvent(new CustomEvent('open-fold', { detail: fold.dataset.fold })); setTimeout(() => el.scrollIntoView({ block: 'start' }), 80); return; }
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 /* ================= SHARED ================= */
 function Chapter({ id, n, kicker, title, lede, dark, tone, children }: any) {
@@ -164,7 +179,6 @@ function Chapter({ id, n, kicker, title, lede, dark, tone, children }: any) {
     <section id={id} className={bg + ' relative py-24 md:py-32'}>
       <div className="gx"><div className="max-w-7xl mx-auto">
         <div className="rv flex items-baseline gap-4">
-          <span className={'text-sm font-semibold tnum ' + (dark ? 'text-white/50' : 'text-gray-400')}>{String(n).padStart(2, '0')}</span>
           <span className={'text-sm font-semibold uppercase tracking-wider ' + (dark ? 'text-white/70' : 'text-gray-600')}>{kicker}</span>
         </div>
         <h2 className="rv mt-4 text-4xl md:text-6xl font-normal tracking-tighter leading-[1.02] max-w-4xl">{title}</h2>
@@ -194,11 +208,54 @@ function Counter({ to, prefix = '', suffix = '', dec = 0, dur = 1400 }: any) {
 }
 
 /* ================= HERO ================= */
+function HeroFilm() {
+  const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches, still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const f = 'media/hero-electric' + (tall ? '-tall' : '');
+  return still ? <img className="absolute inset-0 w-full h-full object-cover" src={f + '.jpg'} alt="" />
+    : <video className="absolute inset-0 w-full h-full object-cover" src={f + '.mp4'} autoPlay muted playsInline aria-hidden="true"></video>;
+}
+/* A cropped piece of the to-be blueprint, drawn from the same data as the full one */
+function Piece() {
+  const c = [1, 2, 3, 4, 5], y = (v: number) => 108 - (v - 1) / 4 * 92;
+  const line = (e: number[]) => c.map((i, k) => (k ? 'L' : 'M') + (k * 100 + 50) + ' ' + y(e[i]).toFixed(1)).join(' ');
+  const lanes = TOBE.rows.slice(0, 3);
+  return (
+    <section id="piece" className="bg-[#EEF0F4] pt-14 md:pt-20 pb-14 md:pb-20"><div className="gx"><div className="max-w-7xl mx-auto">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2 className="text-3xl md:text-5xl tracking-tighter leading-[1.05] max-w-2xl">The 40-minute stop, inside the service blueprint</h2>
+        <button onClick={() => go('tobe')} className="h-11 px-5 rounded-full bg-[#202A36] text-white font-medium">See the full blueprint</button>
+      </div>
+      <div className="piece mt-8 md:mt-10"><div className="piece-in">
+        <div className="piece-mark"><span>40-minute charging stop</span></div>
+        <div className="piece-g">
+          {c.map(i => <div key={i} className={'pc-h ' + (i === 3 ? 'on' : '')}>{STAGES[i]}</div>)}
+          <div className="pc-e"><svg viewBox="0 0 500 120" preserveAspectRatio="none" role="img" aria-label="How passengers feel at each stage. Today it dips lowest at the stop. In the new service it stays high.">
+            <path d={line(ASIS.emo)} fill="none" stroke="#B4373C" strokeWidth="2.5" strokeDasharray="7 6" vectorEffect="non-scaling-stroke" /><path d={line(TOBE.emo)} fill="none" stroke="#1F9D6E" strokeWidth="4" vectorEffect="non-scaling-stroke" /></svg>
+            <span className="pc-t" style={{ top: '6px' }}>New journey</span><span className="pc-t r" style={{ bottom: '8px' }}>Today</span></div>
+          {lanes.map((r: any, k: number) => c.map(i => <div key={k + '-' + i} className={'pc-c l' + k + (i === 3 ? ' on' : '')}>{i === 3 && <b>{r[0]}</b>}{r[1][i]}</div>))}
+        </div>
+      </div></div>
+      <p className="mt-5 text-sm text-gray-600 max-w-2xl">Cropped from the to-be blueprint. The feeling line is my estimate, not interview data.</p>
+    </div></div></section>
+  );
+}
+/* Longer sections stay closed until someone wants them */
+function Fold({ id, title, text, open, onToggle, children }: any) {
+  return (<>
+    <div className="bg-white border-y border-[#D9DDE4]"><div className="gx"><div className="max-w-7xl mx-auto py-7 flex flex-wrap items-center justify-between gap-5">
+      <div className="min-w-0"><h2 className="text-2xl md:text-3xl tracking-tight">{title}</h2><p className="text-gray-600 mt-1">{text}</p></div>
+      <button onClick={() => onToggle(id)} aria-expanded={open} aria-controls={'fold-' + id} className="h-11 px-5 rounded-full border border-[#202A36] font-medium hover:bg-[#EEF0F4] flex-none">{open ? 'Close' : 'Open'}<span className="sr-only"> {title}</span></button>
+    </div></div></div>
+    <div id={'fold-' + id} data-fold={id} hidden={!open}>{children}</div>
+  </>);
+}
 const NAV = [{ id: 'research', label: 'Research' }, { id: 'asis', label: 'Blueprints' }, { id: 'ideas', label: 'Ideas' }, { id: 'films', label: 'Films' }, { id: 'design', label: 'Design' }];
 function Hero({ onPresent }: { onPresent: () => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <section id="start" className="relative overflow-hidden bg-[#E4E8EF] md:h-screen md:min-h-[640px]">
+    <section id="start" className="relative h-screen min-h-[680px] overflow-hidden bg-[#D9DCE3]">
+      <HeroFilm />
+      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0b2530]/80 to-transparent" aria-hidden="true"></div>
       <div className="relative h-full flex flex-col">
         <nav className="max-w-7xl mx-auto w-full px-8 py-6 flex items-center justify-between">
           <a href="#start" className="text-2xl font-semibold text-gray-900">Vayu</a>
@@ -206,20 +263,20 @@ function Hero({ onPresent }: { onPresent: () => void }) {
           <button className="md:hidden text-gray-900 p-2 -mr-2" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={26} /> : <Menu size={26} />}</button>
         </nav>
         {open && <div className="md:hidden absolute top-20 left-4 right-4 z-20 bg-white/95 backdrop-blur rounded-2xl shadow-xl p-3 fade-in">{NAV.map(n => <a key={n.id} href={'#' + n.id} onClick={(e) => { e.preventDefault(); setOpen(false); go(n.id); }} className="block px-4 py-3 rounded-xl text-gray-900 hover:bg-gray-100">{n.label}</a>)}</div>}
-        <div className="flex-1 min-h-0 max-w-7xl mx-auto w-full px-6 md:px-8 grid md:grid-cols-[1.25fr_1fr] gap-10 md:gap-12">
-          <div className="self-center pt-6 md:pt-0 md:pb-28">
-            <p className="h-in1 text-sm font-semibold text-gray-600 mb-5">Live industry project, Demola · Team project</p>
-            <h1 className="h-in2 text-6xl lg:text-7xl xl:text-8xl font-normal leading-none tracking-tighter text-[#202A36]">The stop<br />is the product.</h1>
-            <p className="h-in3 text-lg md:text-xl text-gray-700 max-w-xl mt-6">How a 40-minute charging stop became a reason to fly Vayu, with fresh research, two service blueprints, 13 ideas, five films and a full app and website.</p>
-            <div className="h-in4 flex gap-4 mt-8">
-              <button onClick={() => go('short')} className="px-5 py-3 rounded-full text-white font-medium bg-[#202A36] hover:bg-[#1a2229] transition-colors">Discover</button>
-              <button onClick={onPresent} className="px-5 py-3 rounded-full bg-white text-gray-800 font-medium hover:bg-gray-100 transition-colors">Present</button>
+        <div className="flex-1 flex justify-center">
+          <div className="text-center px-6 pt-[3vh] md:pt-[5vh]">
+            <p className="h-in1 text-sm font-semibold text-gray-700 mb-4">Live industry project, Demola · Team project</p>
+            <h1 className="h-in2 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-normal leading-none tracking-tighter"><span className="block text-gray-600">The stop</span><span className="block text-[#202A36]">is the product.</span></h1>
+            <p className="h-in3 text-base md:text-xl text-gray-800 max-w-2xl mx-auto mt-4 md:mt-5">How a 40-minute charging stop became a reason to fly Vayu.</p>
+            <div className="h-in4 flex gap-4 justify-center mt-6">
+              <button onClick={() => go('short')} className="px-5 py-2.5 rounded-full bg-white text-gray-900 font-medium hover:bg-gray-100 transition-colors">Discover</button>
+              <button onClick={onPresent} className="px-5 py-2.5 rounded-full text-white font-medium bg-[#202A36] hover:bg-[#1a2229] transition-colors">Present</button>
             </div>
-            <p className="h-in4 text-sm text-gray-700 mt-10"><b className="font-semibold text-gray-900">UX case study · Govind Patel</b><br />Service design, app and website · 2026</p>
           </div>
-          <div className="relative h-[440px] md:h-auto">
-            <div className="absolute inset-x-0 top-0 md:top-4 flex justify-center md:justify-end"><div className="h-in3 phone" style={{ width: 'min(390px, 100%)' }}><img src="media/app-stop.webp" width="390" height="844" alt="The Stop screen in the Vayu app: ready to board in 14 minutes 12 seconds, battery at 62% of an 85% target, charging for 40 minutes." /></div></div>
-          </div>
+        </div>
+        <div className="max-w-7xl mx-auto w-full px-6 md:px-8 pb-24 md:pb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-sm text-white">
+          <div><b className="font-semibold">UX case study · Govind Patel</b><br />Service design, app and website · 2026</div>
+          <div className="text-xs text-white/90 max-w-[30ch] md:max-w-[22ch] md:text-right">Aircraft shown for illustration: BYA-1 hydrogen-electric concept by Beyond Aero.</div>
         </div>
       </div>
     </section>
@@ -770,11 +827,17 @@ function useActive(ids: string[]) {
   return active;
 }
 function App() {
-  const ids = CHAPTERS.map(c => c.id);
-  const active = useActive(ids);
+  const [folds, setFolds] = useState<any>({});
+  const toggle = (k: string) => setFolds((o: any) => ({ ...o, [k]: !o[k] }));
+  useEffect(() => { const h = (e: any) => setFolds((o: any) => ({ ...o, [e.detail]: true })); window.addEventListener('open-fold', h); return () => window.removeEventListener('open-fold', h); }, []);
+  const inFold: any = { brief: 'a', context: 'a', tech: 'a', people: 'b', asis: 'b', storyboard: 'c', films: 'c', card: 'c', hold: 'c', green: 'c', measure: 'd', sources: 'e' };
+  const allOpen = ['a', 'b', 'c', 'd', 'e'].every(k => folds[k]);
+  const shown = CHAPTERS.filter(c => !inFold[c.id] || folds[inFold[c.id]]);
+  const ids = shown.map(c => c.id);
+  const active = useActive(CHAPTERS.map(c => c.id));
   const [notes, setNotes] = useState(false);
   const idx = Math.max(0, ids.indexOf(active));
-  const step = useCallback((d: number) => { const n = Math.min(ids.length - 1, Math.max(0, idx + d)); go(ids[n]); }, [idx]);
+  const step = useCallback((d: number) => { const n = Math.min(ids.length - 1, Math.max(0, idx + d)); go(ids[n]); }, [idx, ids.join()]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tg = e.target as HTMLElement; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'VIDEO')) return;
@@ -784,15 +847,26 @@ function App() {
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [step]);
-  const ch = CHAPTERS[idx];
+  const ch = shown[idx];
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="fixed top-0 left-0 right-0 h-1 z-50"><div className="h-full bg-[#202A36] transition-all duration-500" style={{ width: ((idx + 1) / ids.length * 100) + '%' }}></div></div>
-      <Hero onPresent={() => { setNotes(true); go('brief'); }} />
-      <Short /><Brief /><Context /><Tech /><Research /><People /><AsIs /><Insight /><Ideas /><ToBe /><Storyboard /><Films /><CardSection /><Hold /><Green /><Design /><Measure /><Next /><Sources />
+      <Hero onPresent={() => { setNotes(true); setFolds({ a: 1, b: 1, c: 1, d: 1, e: 1 }); setTimeout(() => go('brief'), 60); }} />
+      <Piece />
+      <Short />
+      <div className="bg-white pb-16 -mt-8"><div className="gx"><div className="max-w-7xl mx-auto text-gray-600">This page shows the short version. <button className="underline underline-offset-4 font-medium text-[#202A36] py-2" onClick={() => setFolds(allOpen ? {} : { a: 1, b: 1, c: 1, d: 1, e: 1 })}>{allOpen ? 'Close the extra sections' : 'Open every section'}</button></div></div></div>
+      <Fold id="a" title="Brief and background" text="The Demola challenge, India's regional routes, and where electric aircraft are today." open={!!folds.a} onToggle={toggle}><Brief /><Context /><Tech /></Fold>
+      <Research />
+      <Fold id="b" title="Travellers and today's journey" text="Four personas and the as-is service blueprint." open={!!folds.b} onToggle={toggle}><People /><AsIs /></Fold>
+      <Insight /><Ideas /><ToBe />
+      <Fold id="c" title="The service in detail" text="Storyboard, five films, the Vayu card, seat hold and the greener option." open={!!folds.c} onToggle={toggle}><Storyboard /><Films /><CardSection /><Hold /><Green /></Fold>
+      <Design />
+      <Fold id="d" title="How I would measure it" text="One metric for each idea." open={!!folds.d} onToggle={toggle}><Measure /></Fold>
+      <Next />
+      <Fold id="e" title="Sources" text="Every number in this study, linked." open={!!folds.e} onToggle={toggle}><Sources /></Fold>
       <div className="h-24 bg-white"></div>
       <nav aria-label="Chapters" className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-2">
-        {CHAPTERS.map((c, j) => <a key={c.id} href={'#' + c.id} onClick={(e) => { e.preventDefault(); go(c.id); }} className="group flex items-center justify-end gap-2" aria-label={c.label}><span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium bg-white/90 backdrop-blur px-2 py-1 rounded-md shadow-sm text-gray-800">{c.label}</span><span className="block rounded-full transition-all" style={{ width: j === idx ? 10 : 6, height: j === idx ? 10 : 6, background: j === idx ? '#202A36' : 'rgba(32,42,54,.25)' }}></span></a>)}
+        {shown.map((c, j) => <a key={c.id} href={'#' + c.id} onClick={(e) => { e.preventDefault(); go(c.id); }} className="group flex items-center justify-end gap-2" aria-label={c.label}><span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium bg-white/90 backdrop-blur px-2 py-1 rounded-md shadow-sm text-gray-800">{c.label}</span><span className="block rounded-full transition-all" style={{ width: j === idx ? 10 : 6, height: j === idx ? 10 : 6, background: j === idx ? '#202A36' : 'rgba(32,42,54,.25)' }}></span></a>)}
       </nav>
       {notes && (
         <aside className="fixed z-40 right-4 bottom-24 w-[min(380px,calc(100vw-32px))] rounded-2xl bg-white/95 backdrop-blur shadow-2xl border border-[#D9DDE4] p-5 fade-in" aria-live="polite">
