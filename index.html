@@ -213,17 +213,35 @@ function Hero({ onPresent }: { onPresent: () => void }) {
             <h1 className="h-in2"><span className="block text-6xl md:text-7xl lg:text-8xl font-normal text-gray-500 leading-none tracking-tighter">The stop</span><span className="block text-6xl md:text-7xl lg:text-8xl font-normal leading-none tracking-tighter" style={{ color: '#202A36', marginTop: -10 }}>is the product.</span></h1>
             <p className="h-in3 text-lg md:text-xl text-gray-600 mb-6 max-w-2xl mx-auto mt-5">How a 40-minute charging stop became a reason to fly Vayu, with fresh research, two service blueprints, 13 ideas, five films and a full app and website.</p>
             <div className="h-in4 flex gap-4 justify-center">
-              <button onClick={() => go('brief')} className="px-4 py-2 rounded-full bg-gray-300 text-gray-800 font-medium hover:bg-gray-400 transition-colors">Discover</button>
+              <button onClick={() => go('short')} className="px-4 py-2 rounded-full bg-gray-300 text-gray-800 font-medium hover:bg-gray-400 transition-colors">Discover</button>
               <button onClick={onPresent} className="px-4 py-2 rounded-full text-white font-medium bg-[#202A36] hover:bg-[#1a2229] transition-colors">Present</button>
             </div>
           </div>
         </div>
         <div className="max-w-7xl mx-auto w-full px-8 pb-24 flex items-end justify-between text-sm text-gray-700">
           <div><div className="font-semibold text-gray-900">UX case study · Govind Patel</div><div>Live industry project, Demola · Team project · service design, app and website · 2026</div></div>
-          <button onClick={() => go('brief')} aria-label="Scroll to the brief" className="hidden sm:flex w-12 h-12 rounded-full bg-white/80 backdrop-blur items-center justify-center bob"><ArrowDown size={18} /></button>
+          <button onClick={() => go('short')} aria-label="Scroll to the summary" className="hidden sm:flex w-12 h-12 rounded-full bg-white/80 backdrop-blur items-center justify-center bob"><ArrowDown size={18} /></button>
         </div>
       </div>
     </section>
+  );
+}
+
+/* ================= IN 30 SECONDS ================= */
+function Short() {
+  const c = [
+    { k: 'Problem', h: 'The stop feels like a delay', p: 'Electric aircraft wait 20 to 45 minutes to charge. If that puts people off, the seats stay empty.' },
+    { k: 'Approach', h: 'Published research, then blueprints', p: 'Studies on waiting, fares and UDAN routes. Four personas built from those sources, not from interviews, and 13 ideas ranked on impact and effort.' },
+    { k: 'Outcome', h: 'The stop shown before you pay', p: 'An app and a website with the stop time in search results, a live battery level, and an automatic payout past 45 minutes. Not tested with passengers yet.' },
+    { k: 'My part', h: 'Research to screens', p: 'Research, blueprints, UX and UI on a team project. Ideas that came from the team, and the ones I added, are tagged below.' },
+  ];
+  return (
+    <section id="short" className="bg-white py-20 md:py-28"><div className="gx"><div className="max-w-7xl mx-auto">
+      <h2 className="rv text-4xl md:text-6xl font-normal tracking-tighter leading-[1.02]">In 30 seconds</h2>
+      <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {c.map((x, i) => <div key={i} className="rv rounded-3xl bg-[#F9FAFB] border border-[#D9DDE4] p-7"><div className="text-sm text-gray-600">{x.k}</div><h3 className="text-2xl tracking-tight leading-tight mt-3">{x.h}</h3><p className="text-gray-600 mt-3 leading-relaxed">{x.p}</p></div>)}
+      </div>
+    </div></div></section>
   );
 }
 
@@ -772,7 +790,7 @@ function App() {
     <div className="min-h-screen bg-gray-50">
       <div className="fixed top-0 left-0 right-0 h-1 z-50"><div className="h-full bg-[#202A36] transition-all duration-500" style={{ width: ((idx + 1) / ids.length * 100) + '%' }}></div></div>
       <Hero onPresent={() => { setNotes(true); go('brief'); }} />
-      <Brief /><Context /><Tech /><Research /><People /><AsIs /><Insight /><Ideas /><ToBe /><Storyboard /><Films /><CardSection /><Hold /><Green /><Design /><Measure /><Next /><Sources />
+      <Short /><Brief /><Context /><Tech /><Research /><People /><AsIs /><Insight /><Ideas /><ToBe /><Storyboard /><Films /><CardSection /><Hold /><Green /><Design /><Measure /><Next /><Sources />
       <div className="h-24 bg-white"></div>
       <nav aria-label="Chapters" className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-2">
         {CHAPTERS.map((c, j) => <a key={c.id} href={'#' + c.id} onClick={(e) => { e.preventDefault(); go(c.id); }} className="group flex items-center justify-end gap-2" aria-label={c.label}><span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium bg-white/90 backdrop-blur px-2 py-1 rounded-md shadow-sm text-gray-800">{c.label}</span><span className="block rounded-full transition-all" style={{ width: j === idx ? 10 : 6, height: j === idx ? 10 : 6, background: j === idx ? '#202A36' : 'rgba(32,42,54,.25)' }}></span></a>)}
