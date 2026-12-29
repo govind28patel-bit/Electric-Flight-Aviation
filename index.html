@@ -210,9 +210,11 @@ function Counter({ to, prefix = '', suffix = '', dec = 0, dur = 1400 }: any) {
 /* ================= HERO ================= */
 function HeroFilm() {
   const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches, still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const f = 'media/hero-electric' + (tall ? '-tall' : '');
-  return still ? <img className="absolute inset-0 w-full h-full object-cover" src={f + '.jpg'} alt="" />
-    : <video className="absolute inset-0 w-full h-full object-cover" src={f + '.mp4'} autoPlay muted playsInline aria-hidden="true"></video>;
+  const [done, setDone] = useState(false);
+  const f = 'media/hero-alice' + (tall ? '-tall' : '');
+  /* The still is larger than the film, so the resting picture stays sharp on big screens */
+  return <><img className="absolute inset-0 w-full h-full object-cover" src={f + '.webp'} alt="" />
+    {!still && <video className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" style={{ opacity: done ? 0 : 1 }} src={f + '.mp4'} autoPlay muted playsInline onEnded={() => setDone(true)} onError={() => setDone(true)} aria-hidden="true"></video>}</>;
 }
 /* A cropped piece of the to-be blueprint, drawn from the same data as the full one */
 function Piece() {
@@ -220,7 +222,8 @@ function Piece() {
   const line = (e: number[]) => c.map((i, k) => (k ? 'L' : 'M') + (k * 100 + 50) + ' ' + y(e[i]).toFixed(1)).join(' ');
   const lanes = TOBE.rows.slice(0, 3);
   return (
-    <section id="piece" className="bg-[#EEF0F4] pt-14 md:pt-20 pb-14 md:pb-20"><div className="gx"><div className="max-w-7xl mx-auto">
+    <section id="piece" className="bg-[#EEF0F4] pt-3 pb-14 md:pb-20"><div className="gx"><div className="max-w-7xl mx-auto">
+      <p className="text-xs text-gray-600 text-right mb-10 md:mb-14">Image: Eviation</p>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h2 className="text-3xl md:text-5xl tracking-tighter leading-[1.05] max-w-2xl">The 40-minute stop, inside the service blueprint</h2>
         <button onClick={() => go('tobe')} className="h-11 px-5 rounded-full bg-[#202A36] text-white font-medium">See the full blueprint</button>
@@ -266,7 +269,7 @@ function Hero({ onPresent }: { onPresent: () => void }) {
         <div className="flex-1 flex justify-center">
           <div className="text-center px-6 pt-[3vh] md:pt-[5vh]">
             <p className="h-in1 text-sm font-semibold text-gray-700 mb-4">Live industry project, Demola · Team project</p>
-            <h1 className="h-in2 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-normal leading-none tracking-tighter"><span className="block text-gray-600">The stop</span><span className="block text-[#202A36]">is the product.</span></h1>
+            <h1 className="h-in2 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-normal leading-none tracking-tighter" style={{ fontSize: window.innerWidth >= 768 ? 'min(6rem, 7vw, 11vh)' : undefined }}><span className="block text-gray-600">The stop</span><span className="block text-[#202A36]">is the product.</span></h1>
             <p className="h-in3 text-base md:text-xl text-gray-800 max-w-2xl mx-auto mt-4 md:mt-5">How a 40-minute charging stop became a reason to fly Vayu.</p>
             <div className="h-in4 flex gap-4 justify-center mt-6">
               <button onClick={() => go('short')} className="px-5 py-2.5 rounded-full bg-white text-gray-900 font-medium hover:bg-gray-100 transition-colors">Discover</button>
@@ -276,7 +279,6 @@ function Hero({ onPresent }: { onPresent: () => void }) {
         </div>
         <div className="max-w-7xl mx-auto w-full px-6 md:px-8 pb-24 md:pb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-sm text-white">
           <div><b className="font-semibold">UX case study · Govind Patel</b><br />Service design, app and website · 2026</div>
-          <div className="text-xs text-white/90 max-w-[30ch] md:max-w-[22ch] md:text-right">Aircraft shown for illustration: BYA-1 hydrogen-electric concept by Beyond Aero.</div>
         </div>
       </div>
     </section>
